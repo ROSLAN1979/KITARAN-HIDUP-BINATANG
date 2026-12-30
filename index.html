@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dunia Pembiakan Haiwan AR</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="color-scheme" content="only light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<!-- Pustaka AR dan AI Adaptif (wajib) -->
+<script src="https://nazatulainiabdmajid.github.io/DidikARealiti_AI/ar-kad.js"></script>
+<script src="https://nazatulainiabdmajid.github.io/DidikARealiti_AI/ai-adaptif.js"></script>
+<style>
+/* Susun atur: bar fasa Kolb melekat di atas; setiap fasa satu panel. Warna fasa ikut kitaran Kolb. */
+:root{
+  color-scheme: only light;
+  --paper:#F4F6F1; --card:#FFFFFF; --ink:#1B2430; --muted:#5B6675; --line:#D9DED3; --soft:#ECEFE7;
+  --ce:#D9480F; --ce-soft:#FFE8DC; --ro:#6741D9; --ro-soft:#ECE5FF; --ac:#1864AB; --ac-soft:#E1EEFB; --ae:#2B8A3E; --ae-soft:#E3F4E6;
+  --ar:#0B7285; --ai:#C2255C; --ps:#B35C00;
+  --ok:#2B8A3E; --bad:#C92A2A;
+  --f-d:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --f-b:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--paper);color:var(--ink)}
+body{margin:0;font-family:var(--f-b);font-size:16.5px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--card)}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-d);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,42px);font-weight:800} h2{font-size:clamp(22px,3.4vw,28px);font-weight:800} h3{font-size:18px;font-weight:600}
+p{margin:0} .muted{color:var(--muted)}
+button{font:inherit;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.top .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.brand{font-family:var(--f-d);font-weight:800;margin-right:auto}
+.ph{display:flex;gap:6px;flex-wrap:wrap}
+.phb{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px 4px 5px;display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700;color:var(--ink)}
+.phb .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12.5px}
+.phb[data-p="0"] .n{background:var(--ce)}.phb[data-p="1"] .n{background:var(--ro)}.phb[data-p="2"] .n{background:var(--ac)}.phb[data-p="3"] .n{background:var(--ae)}
+.phb[aria-current="true"]{border-color:var(--ink)}
+.phb.done::after{content:"✓";color:var(--ok);font-weight:800}
+@media (max-width:520px){.brand{display:none}.phb{padding:3px 9px 3px 4px;font-size:13px}.phb .n{width:19px;height:19px}}
+.stars{font-weight:800;color:var(--ps);font-variant-numeric:tabular-nums}
+
+main{padding-block:22px 40px;display:flex;flex-direction:column;gap:18px}
+.hero{display:flex;flex-direction:column;gap:8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;border-top:6px solid var(--c,var(--ink))}
+.panel[data-p="0"]{--c:var(--ce);--cs:var(--ce-soft)}.panel[data-p="1"]{--c:var(--ro);--cs:var(--ro-soft)}.panel[data-p="2"]{--c:var(--ac);--cs:var(--ac-soft)}.panel[data-p="3"]{--c:var(--ae);--cs:var(--ae-soft)}
+.eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.guide{display:flex;gap:12px;align-items:flex-start;background:var(--cs,var(--soft));border-radius:14px;padding:12px 14px}
+.guide .av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--c,var(--ink));color:#fff;display:grid;place-items:center;font-family:var(--f-d);font-weight:800;font-size:18px}
+.guide p{font-size:16px}
+.guide b.who{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 18px;font-weight:700;background:var(--c,var(--ink));color:#fff}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:14.5px}
+.btn.big{font-size:18px;padding:14px 22px;border-radius:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.mode2{display:flex;gap:10px;flex-wrap:wrap}.mode2 .btn{flex:1 1 240px;justify-content:center}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.mpanel{display:flex!important;flex-direction:column;gap:8px}
+.mcur{border:2.5px solid var(--ce);background:var(--ce-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.mcur.isdone,.mcur.all{border-color:var(--ok);background:#E3F4E6}
+.mlab{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mcur .mt{font-size:18px}.mcur p{margin:0;font-size:15.5px}
+.mdots{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mdots button{font:inherit;font-weight:800;font-size:14px;min-width:44px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.mdots button.done{border-color:var(--ok);background:#E3F4E6}
+.mdots button.on{outline:3px solid var(--ce);outline-offset:1px}
+.mdots span{font-size:14px;color:var(--muted);margin-left:4px}
+.huntbox{background:#FFF3BF;border:2px solid #F0C419;border-radius:12px;padding:8px 12px;font-weight:700;font-size:16px!important}
+.mlab2{display:block;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#tapMission{background:#FFF9DB;border-radius:10px;padding:8px 12px}
+
+.fb{border-radius:10px;padding:9px 12px;font-size:15.5px}
+.fb.ok{background:#E3F4E6;color:var(--ok)}.fb.bad{background:#FFE3E3;color:var(--bad)}.fb.info{background:var(--soft)}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;background:#fff}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;color:var(--ink);font-weight:700;text-align:left}
+.opt.right{border-color:var(--ok);background:#E3F4E6}.opt.wrong{border-color:var(--bad);background:#FFE3E3}
+.opt.sel{border-color:var(--ac);background:var(--ac-soft)}
+textarea{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);min-height:70px;resize:vertical}
+.mic{border:2px solid var(--ai);color:var(--ai);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700}
+.mic.on{background:var(--ai);color:#fff}
+
+.found{display:flex;gap:8px;flex-wrap:wrap}
+.found>span{border:1.5px solid var(--line);border-radius:10px;padding:4px 12px;background:#fff;font-weight:700}
+.found>span.got{border-color:var(--ok);background:#E3F4E6}
+.found .card-thumb{display:inline-flex;align-items:center;gap:8px}
+.found .card-thumb img{width:34px;height:34px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.cards figure{margin:0;text-align:center;font-weight:700;font-size:14px}
+.cards img{width:100%;height:auto;display:block;border-radius:6px}
+
+.sd{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:1px 7px;margin-right:4px;color:#fff;vertical-align:2px}
+.sd-pencetus{background:#D9480F}.sd-peringatan{background:#6741D9}.sd-cadangan{background:#1864AB}.sd-pujian{background:#2B8A3E}.sd-ganjaran{background:#B35C00}
+#badges{cursor:pointer}
+.sd-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+
+.freq{display:flex;flex-direction:column;gap:6px}
+.freq div{display:grid;grid-template-columns:160px 1fr 36px;gap:8px;align-items:center;font-size:14.5px}
+.freq .b{height:14px;border-radius:999px;background:var(--ro)}
+.animal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.animal-box{border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.animal-box.ok{border-color:var(--ok);background:#E3F4E6}
+.animal-box.bad{border-color:var(--bad);background:#FFE3E3}
+.concept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.evidence div{border-radius:12px;background:var(--soft);padding:10px;text-align:center}
+.evidence b{display:block;font-family:var(--f-d);font-size:24px}
+.qaras{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;margin-left:6px}
+.qaras.a1{background:#D3F9D8;color:#2B8A3E}.qaras.a2{background:#FFF3BF;color:#8a6100}.qaras.a3{background:#FFE3E3;color:#C92A2A}
+.remed-box{border:2px dashed var(--bad);background:#FFF5F5;border-radius:12px;padding:12px;margin-top:8px}
+.concept-map{display:flex;flex-wrap:wrap;gap:8px}
+.concept-pill{border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:700;background:#fff}
+.concept-pill.ok{border-color:var(--ok);background:#E3F4E6;color:var(--ok)}
+.concept-pill.bad{border-color:var(--bad);background:#FFE3E3;color:var(--bad)}
+
+.home{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:14.5px;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;white-space:nowrap;cursor:pointer;font-family:inherit;min-height:44px}
+.home.warn{border-color:#C92A2A;color:#C92A2A;background:#FFF5F5}
+.home:hover,.home:focus-visible{border-color:var(--ink)}
+.pnav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;border-top:1.5px dashed var(--line);margin-top:6px;padding-top:14px}
+.pnav .sp{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:all .3s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.credit{max-width:1100px;margin:28px auto 0;padding:18px 16px 26px;border-top:1.5px solid var(--line,#D9DED3);text-align:center;font-size:13.5px;line-height:1.55;color:var(--muted,#5C6670)}
+.credit p{margin:2px 0}.credit b{color:var(--ink,#1B2430)}
+.credit a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.credit .logos{display:flex;gap:18px;justify-content:center;align-items:center;margin-bottom:8px}
+.credit .logos img{height:46px;width:auto;object-fit:contain}
+.credit .lic{font-size:12.5px}
+.bAR{color:#D9480F}.bAI{color:#1864AB}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%}.cards{grid-template-columns:repeat(2,6.5cm);gap:1cm}.cards figure{break-inside:avoid}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <button class="home" id="resetAll" type="button" data-key="haiwan-ar-v1" title="Padam kemajuan dan mula semula">🔄 Mula semula</button>
+  <span class="brand">Dunia Pembiakan Haiwan AR</span>
+  <nav class="ph" aria-label="Fasa Kolb">
+    <button class="phb" data-p="0" aria-current="true"><span class="n">1</span>Alami</button>
+    <button class="phb" data-p="1"><span class="n">2</span>Renung</button>
+    <button class="phb" data-p="2"><span class="n">3</span>Faham</button>
+    <button class="phb" data-p="3"><span class="n">4</span>Cuba</button>
+  </nav>
+  <span class="stars" id="stars">★ 0</span>
+  <span class="stars" id="badges" title="Lencana">🏅 0</span>
+</div></div>
+
+<main class="wrap" id="app">
+  <header class="hero">
+    <span class="muted" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px">Sains Tahun 4 (DSKP) · Sains Hayat · Haiwan Bertelur dan Haiwan Melahirkan Anak</span>
+    <h1>Dunia Pembiakan Haiwan AR</h1>
+    <p class="muted">1. Alami → 2. Renung → 3. Faham → 4. Cuba.</p>
+  </header>
+
+  <!-- ================= FASA 1: ALAMI ================= -->
+  <section class="panel" data-p="0" id="p0">
+    <span class="eyebrow">Fasa 1 · Alami</span>
+    <div class="guide"><span class="av">CK</span><p><b class="who">Cikgu Kiko</b><span id="g0"><span class="sd sd-pencetus">Pencetus</span> Tekan butang di bawah untuk mula meneroka 6 kad haiwan.</span></p></div>
+    <div class="sd-strip" aria-label="Status Sokongan Dialog">
+      <span class="sd sd-pencetus">Pencetus</span>
+      <span class="sd sd-peringatan">Peringatan</span>
+      <span class="sd sd-cadangan">Cadangan</span>
+      <span class="sd sd-pujian">Pujian</span>
+      <span class="sd sd-ganjaran">Ganjaran</span>
+    </div>
+    <div class="mode2">
+      <button class="btn big" id="tapBtn">✋ Sentuhan tanpa kamera</button>
+      <button class="btn big" style="--c:var(--ar)" id="startBtn">📷 Kamera + gerak tangan</button>
+    </div>
+    <span class="muted" id="status" style="font-size:14.5px"></span>
+    <div class="missions" id="missions"></div>
+    <div class="card" id="tapWrap">
+      <h3>Kad haiwan (klik untuk buka)</h3>
+      <p id="tapMission" style="font-weight:700"></p>
+      <div id="tapGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px"></div>
+      <div id="tapShow" style="margin-top:8px"></div>
+    </div>
+    <div class="fb bad" id="err" hidden></div>
+    <div class="card">
+      <h3>Koleksi kad kamu</h3>
+      <div class="found" id="found"></div>
+      <p class="muted" id="summary" style="font-size:14.5px"></p>
+    </div>
+    <details class="card" id="printArea">
+      <summary style="font-weight:700;cursor:pointer">Kad untuk dicetak (guru)</summary>
+      <p class="muted" style="font-size:14.5px">Cetak berwarna, sekurang-kurangnya 6 cm.</p>
+      <div class="cards" id="cards"></div>
+      <div class="row"><button class="btn ghost sm" onclick="window.print()">Cetak kad</button></div>
+    </details>
+  </section>
+
+  <!-- ================= FASA 2: RENUNG ================= -->
+  <section class="panel" data-p="1" id="p1" hidden>
+    <span class="eyebrow">Fasa 2 · Renung</span>
+    <div class="guide"><span class="av">CK</span><p><b class="who">Cikgu Kiko</b><span class="sd sd-peringatan">Peringatan</span> Bandingkan kad yang kamu kumpul dan jawab 3 soalan.</p></div>
+
+    <div class="card">
+      <h3 id="freqTitle">Data kad kamu</h3>
+      <div class="freq" id="freq"></div>
+    </div>
+
+    <div class="card">
+      <h3>Soalan 1 · Apa yang berubah apabila kita membandingkan ikan paus dan penyu di laut?</h3>
+      <div class="opts" id="ro1">
+        <button class="opt" data-ok="true">Ikan paus (mamalia) melahirkan anak &amp; menyusukan anak; penyu (reptilia) bertelur di pasir pantai</button>
+        <button class="opt" data-ok="false">Kedua-duanya bertelur di dalam air</button>
+        <button class="opt" data-ok="false">Kedua-duanya melahirkan anak di pantai</button>
+      </div>
+      <div id="ro1Fb"></div>
+    </div>
+
+    <div class="card">
+      <h3>Soalan 2 · Apa yang berubah apabila telur katak menetas?</h3>
+      <div class="opts" id="ro2">
+        <button class="opt" data-ok="false">Terus menjadi ulat di atas pokok</button>
+        <button class="opt" data-ok="true">Keluar menjadi berudu di dalam air (amfibia: darat dan air)</button>
+        <button class="opt" data-ok="false">Bertukar menjadi telur penyu</button>
+      </div>
+      <div id="ro2Fb"></div>
+    </div>
+
+    <div class="card">
+      <h3>Soalan 3 · Apa yang berubah apabila saiz dan habitat tidak digunakan untuk meneka cara membiak?</h3>
+      <div class="opts" id="ro3">
+        <button class="opt" data-ok="false">Semua haiwan terbang pasti bertelur</button>
+        <button class="opt" data-ok="true">Perlu lihat cara anak dilahirkan atau ditetaskan; saiz/habitat tidak menentukan</button>
+        <button class="opt" data-ok="false">Semua haiwan besar melahirkan anak</button>
+      </div>
+      <div id="ro3Fb"></div>
+    </div>
+
+    <div class="card">
+      <h3>Rumusan satu ayat</h3>
+      <p class="muted" style="font-size:14.5px">Kata kunci: <b>bertelur</b>, <b>melahirkan anak</b>, <b>menyusukan</b>, <b>menetas</b>, <b>habitat/saiz</b>.</p>
+      <textarea id="roText" placeholder="Saya perasan haiwan membiak dengan ... (taip atau tekan 🎤)"></textarea>
+      <div class="row">
+        <button class="mic" id="roMic">🎤 Cakap</button>
+        <button class="btn sm" id="roCheck">Semak</button>
+        <span class="muted" id="roMicStat" style="font-size:14px"></span>
+      </div>
+      <div id="roTxtFb"></div>
+    </div>
+    <div class="row"><button class="btn" data-go="2">Teruskan ke Faham</button></div>
+  </section>
+
+  <!-- ================= FASA 3: FAHAM ================= -->
+  <section class="panel" data-p="2" id="p2" hidden>
+    <span class="eyebrow">Fasa 3 · Faham</span>
+    <div class="guide"><span class="av">CK</span><p><b class="who">Cikgu Kiko</b><span class="sd sd-cadangan">Cadangan</span> Padankan percubaan kamu dengan konsep DSKP dan jawab kuiz adaptif.</p></div>
+
+    <div class="concept-grid">
+      <div class="card" style="background:var(--ac-soft)">
+        <h3>🥚 Bertelur</h3>
+        <p style="font-size:14.5px">Anak membesar di luar badan induk; <b>menetas</b>. Contoh: ayam, katak (amfibia), penyu (reptilia).</p>
+      </div>
+      <div class="card" style="background:var(--ae-soft)">
+        <h3>🐾 Melahirkan Anak</h3>
+        <p style="font-size:14.5px">Anak dilahirkan hidup; lazimnya <b>menyusukan</b>. Contoh: kucing, ikan paus (mamalia), kelawar (mamalia).</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Pemetaan Percubaan Murid → Konsep</h3>
+      <div class="concept-map" id="conceptMap"></div>
+    </div>
+
+    <!-- Elemen kuiz adaptif rasmi daripada pustaka AIAdaptif -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3>Kuiz Adaptif</h3>
+        <span id="aiStatusBadge" class="qaras a2">Aras Sederhana</span>
+      </div>
+      <div id="kuizAI"></div>
+      <div id="kuizFallback" hidden></div>
+    </div>
+
+    <div class="card">
+      <h3>Sebut istilah atau nama haiwan</h3>
+      <div class="opts" id="sayTargets">
+        <button class="opt sel" data-w="bertelur">bertelur</button>
+        <button class="opt" data-w="melahirkan anak">melahirkan anak</button>
+        <button class="opt" data-w="ikan paus">ikan paus</button>
+        <button class="opt" data-w="kelawar">kelawar</button>
+        <button class="opt" data-w="berudu">berudu</button>
+      </div>
+      <div class="row">
+        <button class="mic" id="readBtn">🎤 Baca sekarang</button>
+        <span class="muted" id="readStat" style="font-size:14px"></span>
+      </div>
+      <div id="readFb"></div>
+    </div>
+    <div class="row"><button class="btn" data-go="3">Teruskan ke Cuba</button></div>
+  </section>
+
+  <!-- ================= FASA 4: CUBA ================= -->
+  <section class="panel" data-p="3" id="p3" hidden>
+    <span class="eyebrow">Fasa 4 · Cuba</span>
+    <div class="guide"><span class="av">CK</span><p><b class="who">Cikgu Kiko</b><span class="sd sd-pencetus">Pencetus</span> Ramal dahulu cara membiak, kemudian tekan Semak ramalan.</p></div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3>Ramal &amp; Uji Situasi Baharu</h3>
+        <span id="cubaLvlBadge" class="qaras a2">Aras Sederhana · dipilih AI</span>
+      </div>
+      <p class="muted" id="cubaRec" style="font-size:14.5px"></p>
+      <div class="opts" id="cubaTabs">
+        <button class="opt sel" data-s="0">Situasi 1: Penguin &amp; Arnab</button>
+        <button class="opt" data-s="1">Situasi 2: Ikan lumba-lumba &amp; Ular sawa</button>
+        <button class="opt" data-s="2">Situasi 3: Ikan gapi &amp; Ekidna</button>
+      </div>
+      <div id="cubaArea"></div>
+      <div class="row">
+        <button class="btn ghost sm" id="cubaHintBtn">💡 Petunjuk</button>
+        <button class="btn sm" id="cubaCheckBtn">Semak ramalan</button>
+      </div>
+      <div id="cubaFb"></div>
+    </div>
+
+    <div class="card">
+      <h3>Bukti pembelajaran</h3>
+      <div class="evidence">
+        <div><b id="evCards">0 / 6 kad</b>kad diimbas</div>
+        <div><b id="evRo">0 / 3 soalan</b>renung tepat</div>
+        <div><b id="evRead">0 sebutan</b>sebutan tepat</div>
+        <div><b id="evCuba">0 / 3 situasi</b>cuba selesai</div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+
+const WORDS = [
+  {w:"ayam", cara:"bertelur", habitat:"Darat", info:"bertelur; mengeram telur sehingga menetas", img:"https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=500&q=80", emoji:"🐔"},
+  {w:"kucing", cara:"melahirkan anak", habitat:"Darat", info:"melahirkan anak; anak menyusu daripada induk", img:"https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=500&q=80", emoji:"🐱"},
+  {w:"ikan paus", cara:"melahirkan anak", habitat:"Laut (mamalia)", info:"melahirkan anak walaupun hidup di laut; menyusukan anak (mamalia)", img:"https://images.unsplash.com/photo-1568430462989-44163eb1752f?auto=format&fit=crop&w=500&q=80", emoji:"🐋"},
+  {w:"katak", cara:"bertelur", habitat:"Air dan darat (amfibia)", info:"bertelur; telur menetas menjadi berudu di dalam air", img:"katak.png", emoji:"🐸"},
+  {w:"kelawar", cara:"melahirkan anak", habitat:"Udara, gua dan pokok (mamalia)", info:"melahirkan anak walaupun boleh terbang; menyusukan anak", img:"kelawar.png", emoji:"🦇"},
+  {w:"penyu", cara:"bertelur", habitat:"Laut & pantai (reptilia)", info:"bertelur di dalam pasir di pantai", img:"https://images.unsplash.com/photo-1591025207163-942350e47db2?auto=format&fit=crop&w=500&q=80", emoji:"🐢"}
+];
+
+function cardFallbackSvg(label, emoji){
+  const art = label === "kelawar"
+    ? `<image href="kelawar.png" x="0" y="0" width="240" height="240" preserveAspectRatio="xMidYMid slice"/>`
+    : label === "katak"
+    ? `<image href="katak.png" x="0" y="0" width="240" height="240" preserveAspectRatio="xMidYMid slice"/>`
+    : `<text x="50%" y="46%" font-size="78" text-anchor="middle" dominant-baseline="middle">${emoji}</text>`;
+  const textColor = (label === "kelawar" || label === "katak") ? "#F4F4F5" : "#1B2430";
+  const bg = (label === "kelawar" || label === "katak") ? "#F4F6F1" : "#ECEFE7";
+  return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" rx="20" fill="${bg}"/>${art}</svg>`
+  );
+}
+
+const PRAISE=["Hebat!","Bagus sekali!","Syabas!","Tepat!","Cemerlang!"];
+const pr=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
+
+const KEY="haiwan-ar-v1";
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){S={};}
+S.found=S.found||[]; S.stars=S.stars||0; S.badges=S.badges||[];
+S.mis=S.mis||{}; S.hunt=S.hunt||0; S.roOk=S.roOk||{}; S.roText=S.roText||"";
+S.read=S.read||0; S.cubaDone=S.cubaDone||{}; S.phase=S.phase||0; S.done=S.done||{};
+S.conceptStats=S.conceptStats||{cara:{ok:0,bad:0},pengelasan:{ok:0,bad:0},pengecualian:{ok:0,bad:0}};
+save();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+let tT;
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("show"),2600);}
+function star(n){S.stars+=n;save();$("#stars").textContent="★ "+S.stars;}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="ms-MY";const v=speechSynthesis.getVoices().find(v=>/^(ms|id)/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+
+/* ===== Sokongan Dialog (Oinas-Kukkonen & Harjumaa, 2009) ===== */
+const SD_L={pencetus:"Pencetus",peringatan:"Peringatan",cadangan:"Cadangan",pujian:"Pujian",ganjaran:"Ganjaran"};
+const sdChip=t=>`<span class="sd sd-${t}">${SD_L[t]}</span> `;
+function sd(type,html){
+  const p=document.querySelector('.panel:not([hidden]) .guide p');
+  if(!p)return;
+  let t=p.querySelector('span[id]');
+  if(!t){
+    const who=p.querySelector('.who');
+    const rest=[...p.childNodes].filter(n=>n!==who);
+    t=document.createElement('span');
+    t.id="sdg"+Math.random().toString(36).slice(2,7);
+    rest.forEach(n=>t.appendChild(n));
+    p.appendChild(t);
+  }
+  t.innerHTML=sdChip(type)+html;
+}
+function badgeUI(){const b=$("#badges");if(b)b.textContent="🏅 "+S.badges.length;}
+function award(name){
+  if(S.badges.includes(name))return;
+  S.badges.push(name);save();badgeUI();
+  sd("ganjaran",`Tahniah! Kamu menerima lencana <b>${name}</b>.`);
+  toast("🏅 Ganjaran: lencana "+name);
+}
+function sdIdle(getMsg){
+  let last=Date.now(),sent=false;
+  ["pointerdown","keydown","input"].forEach(ev=>document.addEventListener(ev,()=>{last=Date.now();sent=false;},true));
+  setInterval(()=>{
+    if(sent||document.hidden||Date.now()-last<25000)return;
+    const m=getMsg();if(!m)return;
+    sent=true;sd("peringatan",m);toast("Peringatan: "+m.replace(/<[^>]+>/g,""));
+  },5000);
+}
+function sdCheck(text,K,fbEl){
+  const t=(text||"").toLowerCase();
+  if(t.trim().length<6){
+    fbEl.innerHTML='<div class="fb info">Tulis atau cakap satu ayat pendek dahulu.</div>';
+    sd("cadangan","Cuba sebut cara membiak atau ciri anak haiwan.");return 0;
+  }
+  const got=K.filter(([,re])=>re.test(t)).map(([k])=>k);
+  const miss=K.filter(([,re])=>!re.test(t)).map(([k])=>k);
+  const good=got.length>=1;
+  fbEl.innerHTML=`<div class="fb ${good?"ok":"bad"}">${good?"Bagus! ":""}Idea tepat: <b>${got.join(", ")||"tiada"}</b>.${miss.length?" Tertinggal: <b>"+miss.join(", ")+"</b>.":" Lengkap!"}</div>`;
+  if(good)sd("pujian",`Jawapan yang baik! Kamu menyebut ${got.join(", ")}.`);
+  else sd("cadangan","Cuba sebut bertelur, melahirkan anak, menetas atau menyusukan.");
+  return got.length;
+}
+
+/* Navigasi fasa */
+function go(p){
+  S.phase=p;save();
+  $$(".panel").forEach(x=>x.hidden=+x.dataset.p!==p);
+  $$(".phb").forEach(b=>{b.setAttribute("aria-current",+b.dataset.p===p);b.classList.toggle("done",!!S.done[b.dataset.p]);});
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(p===0){renderFound();sd("pencetus","Klik mana-mana kad haiwan atau tekan 📷 untuk mula.");}
+  if(p===1){renderRO();sd("peringatan","Bandingkan kad yang kamu kumpul dan jawab 3 soalan.");}
+  if(p===2){renderAC();sd("cadangan","Semak pemetaan konsep kamu dan jawab kuiz adaptif.");}
+  if(p===3){renderAE();sd("pencetus","Ramal dahulu cara membiak, kemudian tekan Semak ramalan.");}
+}
+$$(".phb").forEach(b=>b.onclick=()=>go(+b.dataset.p));
+$$("[data-go]").forEach(b=>b.onclick=()=>{S.done[S.phase]=true;go(+b.dataset.go);});
+
+/* ================= FASA 1: ALAMI (ArKad) ================= */
+const HUNTS=[
+  {t:"Cari kad haiwan yang hidup di laut tetapi melahirkan anak (mamalia)", check:o=>o.w==="ikan paus"},
+  {t:"Cari kad haiwan yang boleh terbang tetapi melahirkan anak (mamalia)", check:o=>o.w==="kelawar"}
+];
+const MIS=[
+  {id:"m1",t:"Teroka 3 kad gambar haiwan.",h:"Klik gambar kad atau imbas dengan kamera.",prog:()=>`${Math.min(S.found.length,3)} / 3 kad`,ok:()=>S.found.length>=3},
+  {id:"m2",t:"Cari kad yang memenuhi syarat (2 kali).",h:"Lihat kotak kuning di bawah.",prog:()=>`${Math.min(S.hunt,2)} / 2 syarat`,ok:()=>S.found.length>=3&&S.hunt>=2},
+  {id:"m3",t:"Kumpul kesemua 6 kad haiwan.",h:"Cari kad yang masih bertanda ?.",prog:()=>`${S.found.length} / 6 kad`,ok:()=>S.hunt>=2&&S.found.length>=6}
+];
+const huntOn=()=>!!S.mis.m1&&!S.mis.m2;
+function misiText(){
+  const c=MIS.find(m=>!S.mis[m.id]);
+  if(!c)return "✓ Semua 3 misi selesai! Teruskan ke Fasa 2 Renung.";
+  if(c.id==="m2"&&HUNTS[S.hunt])return `Misi 2 / 3 (${c.prog()}): ${HUNTS[S.hunt].t}`;
+  return `Misi ${MIS.indexOf(c)+1} / 3 (${c.prog()}): ${c.t}`;
+}
+let MSEL=null;
+function misUI(){
+  const el=$("#missions"), n=MIS.filter(m=>S.mis[m.id]).length;
+  if(el._n!==n){el._n=n;MSEL=null;}
+  const cur=MIS.find(m=>!S.mis[m.id]), f=MIS.find(m=>m.id===MSEL)||cur;
+  let h="";
+  if(!f)h=`<div class="mcur all"><span class="mlab">Semua ${MIS.length} misi selesai ✓</span><b>Teruskan ke Fasa 2 Renung.</b></div>`;
+  else{
+    const i=MIS.indexOf(f);
+    h=`<div class="mcur ${S.mis[f.id]?"isdone":""}"><span class="mlab">🎯 Misi ${i+1} / ${MIS.length}${S.mis[f.id]?" · selesai ✓":f===cur?" · aktif · "+f.prog():""}</span><b class="mt">${f.t}</b><p>💡 ${f.h}</p>${f===cur&&f.id==="m2"&&HUNTS[S.hunt]?`<p class="huntbox">🔎 ${HUNTS[S.hunt].t}</p>`:""}</div>`;
+  }
+  h+=`<div class="mdots">${MIS.map((m,i)=>`<button class="${S.mis[m.id]?"done":""} ${f&&m.id===f.id?"on":""}" data-m="${m.id}">${i+1}${S.mis[m.id]?" ✓":""}</button>`).join("")}<span>${n} / ${MIS.length}</span></div>`;
+  el.innerHTML=h;el.classList.add("mpanel");
+  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{MSEL=b.dataset.m;misUI();});
+  $("#tapMission").textContent=misiText();
+}
+function renderFound(){
+  $("#found").innerHTML=WORDS.map(o=>{
+    const got=S.found.includes(o.w);
+    const fb=cardFallbackSvg(o.w,o.emoji);
+    return `<span class="${got?"got":""}"><span class="card-thumb"><img src="${o.img}" alt="${o.w}" loading="lazy" onerror="this.onerror=null;this.src='${fb}';">${got?"✓":"?"} <span style="text-transform:capitalize">${o.w}</span></span></span>`;
+  }).join("");
+  $("#summary").textContent=`${S.found.length} / 6 kad dijumpai · ${S.hunt} / 2 syarat selesai`;
+  MIS.forEach((m,i)=>{
+    if(!S.mis[m.id]&&(i===0||S.mis[MIS[i-1].id])&&m.ok()){
+      S.mis[m.id]=true;star(2);toast(`${pr()} Misi selesai!`);
+      if(S.phase===0)sd("ganjaran",`${pr()} Misi selesai: ${m.t} (+2 ★)`);
+    }
+  });
+  misUI();
+  if(!MIS.find(m=>!S.mis[m.id])){S.done[0]=true;award("Pengumpul Haiwan");}
+  save();
+}
+function handleCardFound(i,kad){
+  const o=WORDS[i]||WORDS.find(x=>x.w===(kad&&kad.nama))||WORDS[0];
+  speak(o.w);
+  let fbHtml="";
+  if(huntOn()&&HUNTS[S.hunt]){
+    const h=HUNTS[S.hunt];
+    if(h.check(o)){
+      S.hunt++;star(2);
+      fbHtml=`<div class="fb ok">✓ Betul! <b>${o.w}</b> — ${o.info}. (+2 ★)</div>`;
+      sd("pujian",`${pr()} Kad <b>${o.w}</b> memenuhi syarat!`);
+    }else{
+      fbHtml=`<div class="fb bad">✗ Bukan yang ini. <b>${o.w}</b>: ${o.info}.</div>`;
+      sd("cadangan",h.t);
+    }
+  }
+  if(!S.found.includes(o.w)){
+    S.found.push(o.w);star(1);
+    if(!fbHtml)sd("pujian",`${pr()} Kad <b>${o.w}</b> dijumpai.`);
+  }
+  save();renderFound();
+  return fbHtml+`<div class="fb info" style="text-align:center"><b style="font-size:21px;text-transform:capitalize">${o.w}</b><p>${o.info}</p><p class="muted" style="font-size:14px">Habitat: ${o.habitat}</p></div>`;
+}
+
+if(window.ArKad){
+  ArKad.sediakan({
+    kad: WORDS.map(o=>({nama:o.w, info:o.info})),
+    apabilaJumpa:(i,kad)=>{handleCardFound(i,kad);},
+    misi:()=>misiText()
+  });
+  ArKad.paparKad($("#cards"));
+}
+$("#startBtn").onclick=()=>{
+  sd("pencetus","Halakan kamera ke kad haiwan.");
+  if(window.ArKad) ArKad.mula();
+  else { $("#err").hidden=false; $("#err").textContent="Kamera AR tidak tersedia di sini. Guna ✋ Sentuhan tanpa kamera."; }
+};
+function renderTapGrid(){
+  const imgs=(window.ArKad&&ArKad.gambarKad)?ArKad.gambarKad():[];
+  $("#tapGrid").innerHTML=WORDS.map((o,i)=>{
+    const src=o.img||imgs[i]||cardFallbackSvg(o.w,o.emoji);
+    const fb=cardFallbackSvg(o.w,o.emoji);
+    return `<button class="btn ghost" data-i="${i}" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px"><img src="${src}" alt="${o.w}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px" onerror="this.onerror=null;this.src='${fb}';"><span style="text-transform:capitalize">${o.w}</span></button>`;
+  }).join("");
+  $$("#tapGrid button").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;
+    $("#tapShow").innerHTML=handleCardFound(i,WORDS[i]);
+  });
+}
+$("#tapBtn").onclick=()=>{
+  $("#tapWrap").hidden=false;
+  renderTapGrid();
+  renderFound();
+  sd("pencetus","Klik gambar kad haiwan untuk melihat maklumatnya.");
+};
+
+/* ================= FASA 2: RENUNG (Data murid sendiri) ================= */
+function renderRO(){
+  const hasOwn=S.found.length>0;
+  const ws=hasOwn?WORDS.filter(o=>S.found.includes(o.w)):WORDS;
+  $("#freqTitle").textContent=hasOwn?`Data kad kamu (${S.found.length} / 6 dikumpul)`:"Belum ada kad dikumpul (contoh semua 6 kad)";
+  const nBertelur=ws.filter(o=>o.cara==="bertelur").length;
+  const nBeranak=ws.filter(o=>o.cara==="melahirkan anak").length;
+  const mx=Math.max(1,nBertelur,nBeranak);
+  $("#freq").innerHTML=`<div><b>Bertelur</b><span class="b" style="width:${nBertelur/mx*100}%"></span><span>${nBertelur}</span></div>
+    <div><b>Melahirkan anak</b><span class="b" style="width:${nBeranak/mx*100}%;background:var(--ae)"></span><span>${nBeranak}</span></div>`;
+  evidence();
+}
+function bindRoQ(id,fbId,key,hint){
+  $$("#"+id+" .opt").forEach(b=>b.onclick=()=>{
+    $$("#"+id+" .opt").forEach(x=>x.classList.remove("right","wrong"));
+    const ok=b.dataset.ok==="true";
+    b.classList.add(ok?"right":"wrong");
+    if(ok){
+      $("#"+fbId).innerHTML=`<div class="fb ok">${pr()} Tepat!</div>`;
+      if(!S.roOk[key]){S.roOk[key]=true;star(1);save();}
+      sd("pujian",`${pr()} Jawapan renung tepat!`);
+      if(Object.keys(S.roOk).length>=3){S.done[1]=true;save();}
+    }else{
+      $("#"+fbId).innerHTML=`<div class="fb bad">Belum tepat. ${hint}</div>`;
+      sd("cadangan",hint);
+    }
+    evidence();
+  });
+}
+bindRoQ("ro1","ro1Fb","q1","Ikan paus ialah mamalia; penyu bertelur di pasir.");
+bindRoQ("ro2","ro2Fb","q2","Telur katak menetas menjadi berudu di dalam air.");
+bindRoQ("ro3","ro3Fb","q3","Saiz dan habitat tidak menentukan cara membiak.");
+
+function mic(btn,ta,stat,cb){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  btn.onclick=()=>{
+    if(!SR){stat.textContent="Suara tidak disokong di sini. Taip sahaja.";return;}
+    try{
+      const r=new SR();r.lang="ms-MY";r.interimResults=true;const base=ta.value?ta.value+" ":"";
+      btn.classList.add("on");stat.textContent="Mendengar…";
+      r.onresult=e=>{let t="";for(const res of e.results)t+=res[0].transcript;ta.value=base+t;ta.dispatchEvent(new Event("input"));};
+      r.onerror=()=>{stat.textContent="Gagal mendengar. Taip sahaja.";};
+      r.onend=()=>{btn.classList.remove("on");stat.textContent="";if(cb)cb();};
+      r.start();
+    }catch(e){stat.textContent="Taip jawapan anda.";}
+  };
+}
+mic($("#roMic"),$("#roText"),$("#roMicStat"),()=>$("#roCheck").click());
+const RO_K=[
+  ["bertelur/melahirkan anak",/bertelur|telur|lahir|anak/],
+  ["menetas/menyusukan",/menetas|susu|menyusu/],
+  ["saiz/habitat",/saiz|besar|kecil|laut|air|terbang|habitat|mamalia|reptilia|amfibia/]
+];
+$("#roText").value=S.roText||"";
+$("#roText").oninput=()=>{S.roText=$("#roText").value;save();};
+$("#roCheck").onclick=()=>{
+  const n=sdCheck($("#roText").value,RO_K,$("#roTxtFb"));
+  if(n>=2&&!S.roStar){S.roStar=true;star(1);award("Pemerhati Teliti");}
+};
+
+/* ================= FASA 3: FAHAM (AIAdaptif + Pemetaan Konsep) ================= */
+const BANK_SOALAN=[
+  {lvl:1,c:"cara",t:"Ayam membiak dengan cara…",o:["bertelur","melahirkan anak","menyusukan anak","membelah diri"],a:"bertelur",h:"Induk ayam mengeram telur sehingga menetas."},
+  {lvl:1,c:"cara",t:"Haiwan manakah melahirkan anak? Ayam, kucing, katak.",o:["kucing","ayam","katak","penyu"],a:"kucing",h:"Anak haiwan ini menyusu daripada induknya."},
+  {lvl:1,c:"cara",t:"Apakah yang keluar apabila telur katak menetas?",o:["berudu","ulat","kepompong","anak katak dewasa"],a:"berudu",h:"Ia hidup di dalam air selepas telur menetas."},
+  {lvl:2,c:"pengelasan",t:"Ikan paus hidup di laut. Bagaimanakah ikan paus membiak?",o:["melahirkan anak","bertelur","bertelur di pasir","menetas"],a:"melahirkan anak",h:"Mamalia laut ini menyusukan anaknya."},
+  {lvl:2,c:"pengelasan",t:"Kelawar boleh terbang. Adakah kelawar bertelur?",o:["Tidak, kelawar melahirkan anak","Ya, kelawar bertelur di gua","Ya, kerana kelawar boleh terbang","Tidak, ia menetas di pokok"],a:"Tidak, kelawar melahirkan anak",h:"Kelawar ialah mamalia yang menyusukan anaknya."},
+  {lvl:2,c:"pengelasan",t:"Namakan satu haiwan besar yang bertelur.",o:["buaya atau penyu","gajah","lembu","ikan paus"],a:"buaya atau penyu",h:"Saiz badan besar tidak bermakna melahirkan anak."},
+  {lvl:3,c:"pengecualian",t:"Mengapakah ikan paus dikelaskan sebagai mamalia?",o:["Ia melahirkan anak hidup dan menyusukan anaknya","Ia hidup di laut yang dalam","Ia bersaiz sangat besar","Ia bernafas dengan insang"],a:"Ia melahirkan anak hidup dan menyusukan anaknya",h:"Ikan paus melahirkan anak dan menyusukan anak."},
+  {lvl:3,c:"pengecualian",t:"Ali berkata, \"Semua haiwan di air bertelur.\" Betulkah?",o:["Tidak; ikan paus melahirkan anak","Ya; penyu bertelur","Ya; katak bertelur","Tidak; buaya melahirkan anak"],a:"Tidak; ikan paus melahirkan anak",h:"Fikirkan mamalia laut yang menyusukan anaknya."},
+  {lvl:3,c:"pengecualian",t:"Platipus menyusukan anak tetapi bertelur. Kesimpulan?",o:["Menyusukan tidak selalu bermaksud melahirkan anak","Semua haiwan menyusu pasti melahirkan anak","Platipus ialah burung","Platipus di laut sahaja"],a:"Menyusukan tidak selalu bermaksud melahirkan anak",h:"Lihat cara anak dilahirkan atau ditetaskan."}
+];
+const PEMBETULAN={
+  cara:{t:"Cara Pembiakan",d:"Asingkan semula kad ayam, kucing dan katak kepada bertelur atau melahirkan anak."},
+  pengelasan:{t:"Habitat & Pengelasan",d:"Bandingkan haiwan dalam setiap kumpulan; habitat atau saiz tidak menentukan cara membiak."},
+  pengecualian:{t:"Pengecualian Fakta",d:"Ingat: ikan paus & kelawar ialah mamalia; platipus bertelur tetapi menyusukan anak."}
+};
+
+let fbState={lvl:2, idx:0, wrongStreak:0, startTime:Date.now(), lastConcept:"cara", rem:null};
+function renderConceptMap(){
+  const cs=S.conceptStats;
+  const labels={cara:"Cara Membiak",pengelasan:"Pengelasan",pengecualian:"Pengecualian"};
+  $("#conceptMap").innerHTML=Object.keys(labels).map(k=>{
+    const st=cs[k]||{ok:0,bad:0};
+    const cls=st.bad>st.ok?"bad":(st.ok>0?"ok":"");
+    return `<span class="concept-pill ${cls}">${labels[k]}: ${st.ok} betul · ${st.bad} salah</span>`;
+  }).join("");
+}
+function updateAiBadge(lvl){
+  const names=["","Mudah","Sederhana","Sukar"];
+  const b=$("#aiStatusBadge");
+  b.className="qaras a"+lvl;
+  b.textContent="Aras "+names[lvl];
+}
+function renderFallbackQuiz(){
+  const box=$("#kuizFallback");
+  box.hidden=false;
+  if(fbState.rem){
+    const r=PEMBETULAN[fbState.rem]||PEMBETULAN.cara;
+    box.innerHTML=`<div class="remed-box"><b>Aktiviti Pembetulan · ${r.t}</b><p style="margin-top:6px">${r.d}</p><button class="btn sm" id="remDoneBtn" style="margin-top:8px">Selesai ulang kaji → Soalan lebih mudah</button></div>`;
+    $("#remDoneBtn").onclick=()=>{fbState.rem=null;fbState.wrongStreak=0;fbState.lvl=1;renderFallbackQuiz();};
+    return;
+  }
+  const pool=BANK_SOALAN.filter(q=>q.lvl===fbState.lvl);
+  const q=pool[fbState.idx % pool.length];
+  fbState.lastConcept=q.c;
+  fbState.startTime=Date.now();
+  updateAiBadge(fbState.lvl);
+  box.innerHTML=`<p style="font-weight:700">${q.t}</p>
+    <div class="opts">${q.o.map(opt=>`<button class="opt" data-a="${opt===q.a}">${opt}</button>`).join("")}</div>
+    <div id="fbQuizResult"></div>`;
+  box.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{
+    const ok=btn.dataset.a==="true";
+    const secs=(Date.now()-fbState.startTime)/1000;
+    const st=S.conceptStats[q.c]||{ok:0,bad:0};
+    if(ok){
+      btn.classList.add("right");
+      st.ok++;fbState.wrongStreak=0;star(2);
+      if(secs<10 && fbState.lvl<3) fbState.lvl++;
+      $("#fbQuizResult").innerHTML=`<div class="fb ok">${pr()} (+2 ★)</div>`;
+      sd("pujian",`${pr()} Konsep <b>${q.c}</b> tepat!`);
+    }else{
+      btn.classList.add("wrong");
+      st.bad++;fbState.wrongStreak++;
+      if(fbState.lvl>1) fbState.lvl--;
+      const clearHint = fbState.wrongStreak>=2 ? `Petunjuk jelas: ${q.h} (Jawapan betul bermula dengan "${q.a.slice(0,12)}…")` : `Petunjuk: ${q.h}`;
+      $("#fbQuizResult").innerHTML=`<div class="fb bad">Belum tepat. ${clearHint}</div>`;
+      sd("cadangan",clearHint);
+      if(fbState.wrongStreak>=2){fbState.rem=q.c;setTimeout(renderFallbackQuiz,900);}
+    }
+    S.conceptStats[q.c]=st;save();renderConceptMap();
+    if(ok) setTimeout(()=>{fbState.idx++;renderFallbackQuiz();},850);
+  });
+}
+
+let kuizStarted=false;
+function renderAC(){
+  renderConceptMap();
+  if(!kuizStarted){
+    kuizStarted=true;
+    if(window.AIAdaptif && typeof AIAdaptif.kuiz==="function"){
+      try{
+        AIAdaptif.kuiz("#kuizAI",{
+          soalan:BANK_SOALAN,
+          pembetulan:PEMBETULAN,
+          jumlah:8,
+          mesej:(jenis,teks)=>{
+            sd(jenis||"cadangan",teks);
+            if(jenis==="pujian"){star(1);S.conceptStats[fbState.lastConcept].ok++;}
+            if(jenis==="cadangan"){S.conceptStats[fbState.lastConcept].bad++;}
+            save();renderConceptMap();
+          }
+        });
+        const t=(window.AIAdaptif.tahap&&AIAdaptif.tahap().lvl)||2;
+        updateAiBadge(t);
+        if(!$("#kuizAI").children.length) renderFallbackQuiz();
+      }catch(e){renderFallbackQuiz();}
+    }else{
+      renderFallbackQuiz();
+    }
+  }
+  evidence();
+}
+
+let sayTarget="bertelur";
+$$("#sayTargets .opt").forEach(b=>b.onclick=()=>{
+  $$("#sayTargets .opt").forEach(x=>x.classList.remove("sel"));
+  b.classList.add("sel");sayTarget=b.dataset.w;$("#readFb").innerHTML="";
+});
+$("#readBtn").onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition, stat=$("#readStat");
+  if(!SR){stat.textContent="Suara tidak disokong di sini.";return;}
+  try{
+    const r=new SR();r.lang="ms-MY";r.maxAlternatives=5;
+    $("#readBtn").classList.add("on");stat.textContent="Mendengar…";
+    r.onresult=e=>{
+      const alts=Array.from(e.results[0]).map(a=>a.transcript.toLowerCase().trim());
+      const ok=alts.some(a=>a.includes(sayTarget));
+      $("#readFb").innerHTML=ok?`<div class="fb ok">${pr()} Sebutan tepat: <b>${sayTarget}</b>.</div>`:`<div class="fb bad">Didengar "<b>${alts[0]||"…"}</b>". Cuba sebut: <b>${sayTarget}</b>.</div>`;
+      if(ok){S.read++;star(1);sd("pujian",`${pr()} Sebutan tepat!`);if(S.read>=2)S.done[2]=true;save();evidence();}
+      else sd("cadangan",`Sebut semula: ${sayTarget}.`);
+    };
+    r.onerror=()=>{stat.textContent="Gagal mendengar.";};
+    r.onend=()=>{$("#readBtn").classList.remove("on");stat.textContent="";};
+    r.start();
+  }catch(e){stat.textContent="Taip atau cuba semula.";}
+};
+
+/* ================= FASA 4: CUBA ================= */
+const SITUASI=[
+  {lvl:1,title:"Situasi 1: Penguin & Arnab",hint:"Penguin burung; arnab mamalia menyusu.",items:[
+    {name:"Penguin",ans:"bertelur",fakta:"Penguin bertelur."},
+    {name:"Arnab",ans:"melahirkan anak",fakta:"Arnab melahirkan anak."}
+  ]},
+  {lvl:2,title:"Situasi 2: Ikan lumba-lumba & Ular sawa",hint:"Ikan lumba-lumba mamalia; ular sawa bertelur.",items:[
+    {name:"Ikan lumba-lumba",ans:"melahirkan anak",fakta:"Mamalia laut: melahirkan anak."},
+    {name:"Ular sawa",ans:"bertelur",fakta:"Kebanyakan ular bertelur."}
+  ]},
+  {lvl:3,title:"Situasi 3: Ikan gapi & Ekidna",hint:"Pengecualian DSKP.",items:[
+    {name:"Ikan gapi",ans:"melahirkan anak",fakta:"Ikan gapi melahirkan anak."},
+    {name:"Ekidna (landak berduri)",ans:"bertelur",fakta:"Mamalia bertelur tetapi menyusukan anak."}
+  ]}
+];
+let curS=0, picks={}, cubaHints=0, cubaT0=Date.now();
+function getAiLvl(){
+  try{return (window.AIAdaptif && AIAdaptif.tahap) ? (AIAdaptif.tahap().lvl||fbState.lvl) : fbState.lvl;}catch(e){return fbState.lvl;}
+}
+function renderAE(){
+  const L=getAiLvl();
+  const names=["","Mudah","Sederhana","Sukar"];
+  const b=$("#cubaLvlBadge");
+  b.className="qaras a"+L;
+  b.textContent=`Aras ${names[L]} · dipilih AI`;
+  const rec=SITUASI.find(s=>s.lvl===L)||SITUASI[0];
+  $("#cubaRec").textContent=`Cadangan AI: ${rec.title}.`;
+  drawCuba();evidence();
+}
+function drawCuba(){
+  const sit=SITUASI[curS];
+  $$("#cubaTabs .opt").forEach((b,i)=>b.classList.toggle("sel",i===curS));
+  picks={};cubaHints=0;cubaT0=Date.now();$("#cubaFb").innerHTML="";
+  $("#cubaArea").innerHTML=`<div class="animal-grid">${sit.items.map((it,idx)=>`
+    <div class="animal-box" id="ab${idx}">
+      <b style="font-size:17px">${it.name}</b>
+      <div class="opts">
+        <button class="opt" data-idx="${idx}" data-v="bertelur">🥚 Bertelur</button>
+        <button class="opt" data-idx="${idx}" data-v="melahirkan anak">🐾 Melahirkan anak</button>
+      </div>
+    </div>`).join("")}</div>`;
+  $$("#cubaArea .opt").forEach(btn=>btn.onclick=()=>{
+    const idx=+btn.dataset.idx;
+    $$(`#ab${idx} .opt`).forEach(x=>x.classList.remove("sel"));
+    btn.classList.add("sel");
+    picks[idx]=btn.dataset.v;
+  });
+}
+$$("#cubaTabs .opt").forEach(b=>b.onclick=()=>{curS=+b.dataset.s;drawCuba();});
+$("#cubaHintBtn").onclick=()=>{cubaHints++;sd("cadangan",SITUASI[curS].hint);toast("Petunjuk: "+SITUASI[curS].hint);};
+$("#cubaCheckBtn").onclick=()=>{
+  const sit=SITUASI[curS];
+  if(sit.items.some((_,i)=>!picks[i])){
+    $("#cubaFb").innerHTML='<div class="fb info">Pilih ramalan untuk kedua-dua haiwan dahulu.</div>';
+    sd("cadangan","Pilih Bertelur atau Melahirkan anak.");return;
+  }
+  let betul=0;
+  const details=sit.items.map((it,i)=>{
+    const ok=picks[i]===it.ans;if(ok)betul++;
+    const box=$("#ab"+i);box.classList.remove("ok","bad");box.classList.add(ok?"ok":"bad");
+    return `<li><b>${it.name}</b>: ${it.fakta} ${ok?"✓":"✗"}</li>`;
+  }).join("");
+  const allOk=betul===sit.items.length;
+  const secs=Math.max(1,Math.round((Date.now()-cubaT0)/1000));
+  if(window.AIAdaptif && AIAdaptif.rekod){
+    AIAdaptif.rekod({ok:allOk,hints:cubaHints,secs:secs,exp:20,concept:allOk?"pengelasan":"pengecualian"});
+  }
+  if(allOk){
+    S.cubaDone[curS]=true;star(2);save();
+    $("#cubaFb").innerHTML=`<div class="fb ok">${pr()} Tepat!<ul>${details}</ul></div>`;
+    sd("ganjaran",`${pr()} Ramalan tepat (+2 ★)!`);
+    if(Object.keys(S.cubaDone).length>=3){S.done[3]=true;award("Saintis Muda");}
+  }else{
+    $("#cubaFb").innerHTML=`<div class="fb bad">Betul ${betul} / ${sit.items.length}.<ul>${details}</ul></div>`;
+    sd("cadangan","Semak semula fakta di bawah.");
+  }
+  evidence();
+};
+
+function evidence(){
+  $("#evCards").textContent=S.found.length+" / 6 kad";
+  $("#evRo").textContent=Object.keys(S.roOk).length+" / 3 soalan";
+  $("#evRead").textContent=S.read+" sebutan";
+  $("#evCuba").textContent=Object.keys(S.cubaDone).length+" / 3 situasi";
+}
+
+sdIdle(()=>{
+  if(S.phase===0){const c=MIS.find(m=>!S.mis[m.id]);return c?"Misi: "+c.t:null;}
+  if(S.phase===1)return "Jawab soalan renung dan semak rumusan.";
+  if(S.phase===2)return "Jawab kuiz adaptif atau sebut perkataan sasaran.";
+  return "Pilih ramalan dan tekan Semak ramalan.";
+});
+
+(function(){
+  const R=$("#resetAll");let armT=null;
+  R.onclick=()=>{
+    if(!R.classList.contains("warn")){
+      R.classList.add("warn");R.textContent="Tekan lagi untuk padam semua";
+      clearTimeout(armT);armT=setTimeout(()=>{R.classList.remove("warn");R.textContent="🔄 Mula semula";},4000);
+      return;
+    }
+    try{localStorage.removeItem(KEY);}catch(e){}
+    if(window.AIAdaptif&&AIAdaptif.setSemula)AIAdaptif.setSemula();
+    location.reload();
+  };
+})();
+
+(function(){
+  const N=["Alami","Renung","Faham","Cuba"];
+  $$(".panel[data-p]").forEach(p=>{
+    const i=+p.dataset.p, d=document.createElement("div");d.className="pnav";
+    d.innerHTML=(i>0?`<button class="btn ghost" data-nav="${i-1}">← ${i} ${N[i-1]}</button>`:"")+
+      '<span class="sp"></span>'+
+      (i<3?`<button class="btn" data-nav="${i+1}">${i+2} ${N[i+1]} →</button>`:'');
+    p.appendChild(d);
+    d.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{S.done[i]=true;go(+b.dataset.nav);});
+  });
+})();
+
+$("#stars").textContent="★ "+S.stars;
+badgeUI();
+renderTapGrid();
+renderFound();
+go(S.phase||0);
+</script>
+
+<footer class="credit" role="contentinfo">
+  <div class="logos"><img src="logo-ukm.png" alt="Universiti Kebangsaan Malaysia" onerror="this.remove()"><img src="logo-ftsm.png" alt="Fakulti Teknologi dan Sains Maklumat" onerror="this.remove()"></div>
+  <p>Berdasarkan template Didik<span class="bAR">AR</span>ealiti <span class="bAI">AI</span> © 2026 <a href="https://ftsm.ukm.my" target="_blank" rel="noopener">FTSM, Universiti Kebangsaan Malaysia</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ms" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>)</p>
+  <p>Diadaptasi oleh [nama guru, sekolah]</p>
+</footer>
+</body>
+</html>
